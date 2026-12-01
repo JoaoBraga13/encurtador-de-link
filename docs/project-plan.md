@@ -101,11 +101,13 @@ O projeto também serve para praticar o desenvolvimento e a operação de uma ap
 
 ### Fase 3 — Qualidade e automação
 
-- Completar os testes relevantes e as verificações de qualidade.
-- Criar o workflow de CI no GitHub Actions.
-- Usar branches separadas, push e pull request.
+- [x] Completar os testes relevantes e as verificações de qualidade.
+- [x] Criar o workflow de CI no GitHub Actions.
+- [x] Usar branches separadas, push e pull request.
 
-**Aceite:** as mudanças passam por verificações automatizadas documentadas.
+**Validação:** 5 testes do backend e 4 do frontend passaram; os builds do backend e do frontend e o lint do frontend também passaram. A CI foi aprovada nos pull requests #3 e #4.
+
+**Aceite:** as mudanças passam por verificações automatizadas documentadas no README.
 
 ### Fase 4 — Publicação e operação
 
