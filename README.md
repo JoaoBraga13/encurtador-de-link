@@ -66,6 +66,12 @@ Execute os testes e builds a partir da raiz do repositório:
 
 Os testes do frontend simulam as respostas da API e não precisam do backend em execução.
 
+## Integração contínua (CI)
+
+O workflow do GitHub Actions em `.github/workflows/ci.yml` executa verificações automaticamente em pushes para `main` e em pull requests destinados a `main`. Ele usa Node.js 24 e inicia um PostgreSQL temporário para os testes de integração do backend.
+
+A esteira aplica a migração do banco e executa os testes e builds do backend e do frontend, além do lint do frontend.
+
 ## Encerrar os serviços
 
 Pressione `Ctrl+C` no terminal em que `docker compose up` está rodando. Para remover os containers e a rede do Compose, execute:
