@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import {
   createShortLink,
   listShortLinks,
@@ -9,14 +9,17 @@ import "./App.css";
 
 //extrai uma mensagem segura de um erro desconhecido
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error
-  ? error.message
-  : "Ocorreu um erro inesperado";
+  return error instanceof Error ? error.message : "Ocorreu um erro inesperado";
 }
 
 //Monta o endereço público do link curto no ambiente local
+//shortLinkBaseUrl é o endereço público do backend, que recebe o código curto e redireciona
+const shortLinkBaseUrl = (
+  import.meta.env.VITE_SHORT_LINK_BASE_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
+
 function getShortUrl(code: string): string {
-  return `http://localhost:3000/${code}`;
+  return `${shortLinkBaseUrl}/${code}`;
 }
 
 //interface para criar e consultar links curtos
@@ -105,8 +108,16 @@ function App() {
           </div>
         </form>
 
-        {error && <p className="feedback error" role="alert">{error}</p>}
-        {message && <p className="feedback success" role="status">{message}</p>}
+        {error && (
+          <p className="feedback error" role="alert">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p className="feedback success" role="status">
+            {message}
+          </p>
+        )}
       </section>
 
       <section className="links-section" aria-labelledby="links-title">
