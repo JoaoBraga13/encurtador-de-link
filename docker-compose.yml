@@ -31,6 +31,8 @@ services:
             PGDATABASE: ${POSTGRES_DB}
             PGUSER: ${POSTGRES_USER}
             PGPASSWORD: ${POSTGRES_PASSWORD}
+            CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+            DATABASE_URL: ${DATABASE_URL:-}
         depends_on:
             db:
                 #faz o compose esperar o healthcheck do banco passar antes de iniciar o backend
@@ -40,6 +42,9 @@ services:
     #define o serviço de frontend
     frontend:
         build: ./frontend
+        environment:
+            VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+            VITE_SHORT_LINK_BASE_URL: ${VITE_SHORT_LINK_BASE_URL:-http://localhost:3000}
         ports:
             - "127.0.0.1:5173:5173"
 volumes:

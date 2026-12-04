@@ -8,7 +8,9 @@ export type ShortLink = {
 };
 
 //caminho da API de links no backend
-const linksEndpoint = "/api/links";
+//apiBaseUrl serve para o endereço público no render
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+const linksEndpoint = `${apiBaseUrl}/api/links`;
 
 //Converte uma resposta HTTP de erro em uma resposta legível
 async function ensureResponseIsOk(response: Response): Promise<void> {
