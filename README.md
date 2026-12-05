@@ -8,13 +8,13 @@ Aplicação web para criar links curtos, redirecionar visitantes para as URLs or
 - Backend: Node.js, TypeScript e Express
 - Banco de dados: PostgreSQL
 - Ambiente local: Docker Compose
-- Observabilidade: Grafana (integração planejada para a Fase 4)
+- Observabilidade: logs do Render e rotas de saúde; Grafana/OpenTelemetry ainda em avaliação
 
 ## Estado atual
 
 A aplicação permite cadastrar URLs HTTP/HTTPS, listar links curtos, redirecionar para os destinos e contar cliques. A API oferece `POST /api/links`, `GET /api/links` e `GET /:code`, além das rotas de saúde `/health` e `/health/db`.
 
-Os testes do backend cobrem os fluxos da API com PostgreSQL; os testes do frontend verificam a tela com respostas simuladas da API. O Grafana foi escolhido para observabilidade, mas ainda não está configurado; a integração está planejada para a Fase 4.
+Os testes do backend cobrem os fluxos da API com PostgreSQL; os testes do frontend verificam a tela com respostas simuladas da API. A aplicação está publicada no Render com PostgreSQL no Neon. A integração com Grafana/OpenTelemetry ainda será avaliada.
 
 ## Pré-requisitos
 
@@ -71,6 +71,25 @@ Os testes do frontend simulam as respostas da API e não precisam do backend em 
 O workflow do GitHub Actions em `.github/workflows/ci.yml` executa verificações automaticamente em pushes para `main` e em pull requests destinados a `main`. Ele usa Node.js 24 e inicia um PostgreSQL temporário para os testes de integração do backend.
 
 A esteira aplica a migração do banco e executa os testes e builds do backend e do frontend, além do lint do frontend.
+
+## Deploy e operação
+
+A aplicação publicada usa um Render Static Site para o frontend, um Render Web Service para a API e PostgreSQL no Neon. O Render acompanha a branch `main` e inicia o deploy após a aprovação da CI.
+
+Configure as variáveis nos serviços do Render. Não coloque credenciais ou valores de produção no repositório:
+
+- API: `DATABASE_URL` com a connection string pooled do Neon e `CORS_ORIGIN` com a origem exata do Static Site, sem barra no final.
+- Frontend: `VITE_API_BASE_URL` com a URL base da API e `VITE_SHORT_LINK_BASE_URL` com a URL pública usada nos links curtos.
+
+No ambiente local, mantenha a configuração do `.env.example`: o Docker Compose usa o PostgreSQL local. Não copie a connection string de produção para um arquivo versionado.
+
+A migração `backend/migrations/001_create_short_links.sql` já foi aplicada ao banco de produção atual. Em uma nova base, execute-a uma vez antes de iniciar a API; não a reaplique na base já criada.
+
+Para verificar os serviços, consulte `https://<URL-DA-API>/health` e `https://<URL-DA-API>/health/db`. A segunda rota valida a conexão com o banco e pode acordar o compute do Neon.
+
+Nas camadas gratuitas, o serviço web do Render pode suspender-se após inatividade e a primeira requisição pode demorar 50 segundos ou mais. O Neon também tem quotas e pode suspender o compute quando ocioso. Confira os limites atuais nos painéis dos provedores. Os logs do Render e as rotas de saúde são os recursos operacionais básicos disponíveis; Grafana e OpenTelemetry ainda não estão configurados.
+
+Se o frontend não conseguir chamar a API, confirme que `CORS_ORIGIN` contém exatamente a origem pública do Static Site e que as duas variáveis `VITE_*` apontam para a API e o domínio público corretos. Alterações em variáveis `VITE_*` exigem novo build do frontend.
 
 ## Encerrar os serviços
 

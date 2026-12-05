@@ -59,8 +59,8 @@ O projeto também serve para praticar o desenvolvimento e a operação de uma ap
 | Autenticação | Fora da primeira versão | Reavaliar se o uso ou a exposição mudarem. |
 | Containers | Docker | Usar Docker Compose no ambiente local. |
 | CI/CD | Priorizar GitHub Actions | Jenkins pode ser explorado, mas não é requisito. |
-| Observabilidade | Grafana | Ferramenta escolhida; definir fonte de dados e integração na Fase 4. |
-| Hospedagem | Preferir opção gratuita ou com camada gratuita | Validar as condições quando a etapa de deploy chegar. |
+| Observabilidade | Logs do Render e rotas de saúde no deploy inicial | Grafana/OpenTelemetry não configurados; avaliar custo, fonte de dados e valor para o projeto na Fase 4. |
+| Hospedagem | Render Static Site + Web Service e PostgreSQL no Neon | Camadas gratuitas; frontend e API no Render e banco Neon na região US East. Confirmar quotas atuais nos painéis. |
 | Documentação | README e este plano | Criar outros documentos apenas quando forem úteis. |
 
 ## 5. Plano de execução
@@ -111,13 +111,17 @@ O projeto também serve para praticar o desenvolvimento e a operação de uma ap
 
 ### Fase 4 — Publicação e operação
 
-- Escolher uma hospedagem compatível com o orçamento e os requisitos atuais.
-- Configurar as variáveis e os serviços sem incluir segredos no repositório.
-- Automatizar o deploy se a plataforma permitir uma configuração simples.
-- Documentar a implantação, as limitações e a operação básica.
-- Avaliar se OpenTelemetry agrega valor ao projeto.
+- [x] Escolher hospedagem gratuita compatível com o uso de estudo: Render e Neon.
+- [x] Configurar frontend, API e PostgreSQL de produção sem incluir segredos no repositório.
+- [x] Automatizar o deploy após aprovação da CI.
+- [x] Documentar a implantação, as limitações e a operação básica no README.
+- [ ] Avaliar se Grafana ou OpenTelemetry agregam valor ao projeto e registrar a decisão.
 
-**Aceite:** a aplicação está publicada, o fluxo de deploy é conhecido e as instruções estão atualizadas.
+**Validação:** frontend e API publicados; `/health` e `/health/db` responderam com sucesso. Foram confirmados cadastro/listagem de link, redirecionamento, incremento de cliques e persistência após recarregar a página.
+
+**Limitações operacionais:** a instância gratuita do Render pode suspender-se por inatividade, causando demora de 50 segundos ou mais na primeira requisição. O Neon tem quotas gratuitas e pode suspender o compute ocioso; verificar os limites atuais nos painéis. Os logs do Render e as rotas de saúde dão suporte à operação básica.
+
+**Aceite:** a aplicação está publicada, o fluxo de deploy é conhecido e as instruções estão atualizadas. A avaliação de observabilidade permanece pendente.
 
 ## 6. Backlog da Fase 0
 
@@ -139,8 +143,8 @@ Mantenha os documentos atualizados e curtos. Acrescente outro documento apenas q
 - **Uso indevido de redirecionamentos:** links curtos podem ser compartilhados. Reavaliar validação e limites antes de publicar a aplicação.
 - **Colisão de códigos:** garantir unicidade no banco e tratar tentativas repetidas.
 - **Cliques simultâneos:** atualizar o contador atomicamente para não perder acessos.
-- **Serviços gratuitos:** confirmar limites e disponibilidade na etapa de deploy.
-- **Observabilidade:** definir fonte de dados e instrumentação para o Grafana durante a Fase 4.
+- **Serviços gratuitos:** Render e Neon podem suspender recursos ociosos e têm quotas sujeitas a mudanças; conferir os painéis dos provedores.
+- **Observabilidade:** logs do Render e rotas de saúde bastam para a operação inicial; avaliar fonte de dados e instrumentação para Grafana/OpenTelemetry durante a Fase 4.
 
 ## 9. Forma de trabalho
 
@@ -166,3 +170,4 @@ Mantenha os documentos atualizados e curtos. Acrescente outro documento apenas q
 | 2026-10-17 | Deixar autenticação e Datadog fora da primeira versão e manter a documentação enxuta | Reduzir o escopo e a complexidade operacional. |
 | 2026-10-17 | Priorizar serviços gratuitos e avaliar OpenTelemetry apenas se a configuração for simples e útil | Controlar custo e complexidade. |
 | 2026-11-16 | Adotar Grafana como ferramenta de observabilidade | Definir fonte de dados e integração durante a Fase 4. |
+| 2026-12-04 | Publicar frontend e API no Render e usar PostgreSQL no Neon | Usar camadas gratuitas para estudo; manter credenciais nas variáveis de ambiente dos serviços e aceitar suspensão por inatividade. |
