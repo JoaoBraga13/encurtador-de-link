@@ -8,13 +8,13 @@ Aplicação web para criar links curtos, redirecionar visitantes para as URLs or
 - Backend: Node.js, TypeScript e Express
 - Banco de dados: PostgreSQL
 - Ambiente local: Docker Compose
-- Observabilidade: logs do Render e rotas de saúde; Grafana/OpenTelemetry ainda em avaliação
+- Observabilidade: OpenTelemetry com Grafana Cloud, em implementação; logs do Render e rotas de saúde como apoio operacional
 
 ## Estado atual
 
 A aplicação permite cadastrar URLs HTTP/HTTPS, listar links curtos, redirecionar para os destinos e contar cliques. A API oferece `POST /api/links`, `GET /api/links` e `GET /:code`, além das rotas de saúde `/health` e `/health/db`.
 
-Os testes do backend cobrem os fluxos da API com PostgreSQL; os testes do frontend verificam a tela com respostas simuladas da API. A aplicação está publicada no Render com PostgreSQL no Neon. A integração com Grafana/OpenTelemetry ainda será avaliada.
+Os testes do backend cobrem os fluxos da API com PostgreSQL; os testes do frontend verificam a tela com respostas simuladas da API. A aplicação está publicada no Render com PostgreSQL no Neon. A integração com OpenTelemetry e Grafana Cloud foi escolhida e está em implementação.
 
 ## Pré-requisitos
 
@@ -76,6 +76,8 @@ A esteira aplica a migração do banco e executa os testes e builds do backend e
 
 A aplicação publicada usa um Render Static Site para o frontend, um Render Web Service para a API e PostgreSQL no Neon. O Render acompanha a branch `main` e inicia o deploy após a aprovação da CI.
 
+O plano de observabilidade é instrumentar a API Node.js com OpenTelemetry e enviar os dados diretamente ao endpoint OTLP do Grafana Cloud. O primeiro passo não exige um coletor Alloy; os logs do serviço continuam disponíveis no Render. A integração ainda não está configurada.
+
 Configure as variáveis nos serviços do Render. Não coloque credenciais ou valores de produção no repositório:
 
 - API: `DATABASE_URL` com a connection string pooled do Neon e `CORS_ORIGIN` com a origem exata do Static Site, sem barra no final.
@@ -87,7 +89,7 @@ A migração `backend/migrations/001_create_short_links.sql` já foi aplicada ao
 
 Para verificar os serviços, consulte `https://<URL-DA-API>/health` e `https://<URL-DA-API>/health/db`. A segunda rota valida a conexão com o banco e pode acordar o compute do Neon.
 
-Nas camadas gratuitas, o serviço web do Render pode suspender-se após inatividade e a primeira requisição pode demorar 50 segundos ou mais. O Neon também tem quotas e pode suspender o compute quando ocioso. Confira os limites atuais nos painéis dos provedores. Os logs do Render e as rotas de saúde são os recursos operacionais básicos disponíveis; Grafana e OpenTelemetry ainda não estão configurados.
+Nas camadas gratuitas, o serviço web do Render pode suspender-se após inatividade e a primeira requisição pode demorar 50 segundos ou mais. O Neon também tem quotas e pode suspender o compute quando ocioso. Confira os limites atuais nos painéis dos provedores. Até a integração de telemetria estar concluída, os logs do Render e as rotas de saúde são os recursos operacionais básicos disponíveis.
 
 Se o frontend não conseguir chamar a API, confirme que `CORS_ORIGIN` contém exatamente a origem pública do Static Site e que as duas variáveis `VITE_*` apontam para a API e o domínio público corretos. Alterações em variáveis `VITE_*` exigem novo build do frontend.
 
