@@ -2,3 +2,4 @@ node_modules/
 dist/
 .env
 string_conexao_neondb.txt
+token-grafana.txt
