@@ -116,10 +116,10 @@ O projeto também serve para praticar o desenvolvimento e a operação de uma ap
 - [x] Automatizar o deploy após aprovação da CI.
 - [x] Documentar a implantação, as limitações e a operação básica no README.
 - [x] Definir Grafana Cloud como destino de observabilidade e OpenTelemetry como padrão de instrumentação.
-- [ ] Instrumentar a API Node.js e configurar o envio OTLP ao Grafana Cloud sem versionar credenciais.
-- [ ] Validar traces e métricas da API publicada e criar uma visualização inicial no Grafana.
+- [x] Instrumentar a API Node.js e configurar o envio OTLP ao Grafana Cloud sem versionar credenciais.
+- [x] Validar traces e métricas da API publicada e criar uma visualização inicial no Grafana.
 
-**Validação:** frontend e API publicados; `/health` e `/health/db` responderam com sucesso. Foram confirmados cadastro/listagem de link, redirecionamento, incremento de cliques e persistência após recarregar a página.
+**Validação:** frontend e API publicados; `/health` e `/health/db` responderam com sucesso. Foram confirmados cadastro/listagem de link, redirecionamento, incremento de cliques e persistência após recarregar a página. A API envia traces e métricas via OTLP ao Grafana Cloud; traces de rotas como `GET /health`, `GET /health/db` e `POST /api/links`, além de métricas HTTP, foram visualizados no Grafana.
 
 **Limitações operacionais:** a instância gratuita do Render pode suspender-se por inatividade, causando demora de 50 segundos ou mais na primeira requisição. O Neon tem quotas gratuitas e pode suspender o compute ocioso; verificar os limites atuais nos painéis. Os logs do Render e as rotas de saúde dão suporte à operação básica.
 
@@ -146,7 +146,7 @@ Mantenha os documentos atualizados e curtos. Acrescente outro documento apenas q
 - **Colisão de códigos:** garantir unicidade no banco e tratar tentativas repetidas.
 - **Cliques simultâneos:** atualizar o contador atomicamente para não perder acessos.
 - **Serviços gratuitos:** Render e Neon podem suspender recursos ociosos e têm quotas sujeitas a mudanças; conferir os painéis dos provedores.
-- **Observabilidade:** configurar exportação OTLP e acompanhar limites do plano gratuito do Grafana Cloud; manter credenciais fora do repositório.
+- **Observabilidade:** acompanhar o uso e os limites do plano gratuito do Grafana Cloud; manter credenciais fora do repositório.
 
 ## 9. Forma de trabalho
 
